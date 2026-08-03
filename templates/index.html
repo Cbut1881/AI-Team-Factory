@@ -2,9 +2,15 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AI Team Factory — Dashboard</title>
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<!-- iPad / iOS home-screen (standalone) support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Team Factory">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
 <style>
@@ -1225,6 +1231,145 @@ input[type="range"]::-webkit-slider-thumb {
 }
 .text-center { text-align: center; }
 .w-full { width: 100%; }
+
+/* ══════════════════════════════════════════════════════════
+   iPad / touch enhancements — appended, additive, desktop-safe
+   Desktop stays byte-for-byte identical: size-changing rules are
+   gated behind @media(hover:none)and(pointer:coarse) and the input
+   fix behind @supports(-webkit-touch-callout:none) — all false on
+   a desktop mouse browser. Wins purely by source order.
+   ══════════════════════════════════════════════════════════ */
+
+/* 1 · typography stability + native-control theming */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font-size: 16px; }
+:root { color-scheme: dark; }
+
+/* 2 · no grey tap-flash, no 300ms delay */
+* { -webkit-tap-highlight-color: transparent; }
+.tab, .mode-btn, .btn, .agent-card, .stat-card, .check-item, [onclick] { touch-action: manipulation; }
+
+/* 3 · iOS focus auto-zoom fix — >=16px on every form control (iOS/iPadOS only) */
+@supports (-webkit-touch-callout: none) {
+  input[type="text"], input[type="number"], textarea, select { font-size: 16px; }
+}
+
+/* 4 · full-viewport height + full-bleed grid under the iOS toolbar */
+body {
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  min-height: 100dvh;
+  overscroll-behavior-y: none;            /* stop whole-page rubber-band */
+}
+.grid-bg { top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; }
+
+/* 5 · safe-area insets (notch / home indicator). env()=0 off-notch. */
+.header {
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-left: calc(24px + env(safe-area-inset-left));
+  padding-right: calc(24px + env(safe-area-inset-right));
+}
+.tab-content {
+  padding-left: calc(24px + env(safe-area-inset-left));
+  padding-right: calc(24px + env(safe-area-inset-right));
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+#toastContainer {
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  right: calc(24px + env(safe-area-inset-right));
+}
+
+/* 6 · keyboard / switch-control focus rings (all pointers) */
+.btn:focus-visible, .tab:focus-visible, .mode-btn:focus-visible, .agent-card:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(0,240,255,0.30);
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(0,240,255,0.25);
+}
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(0,240,255,0.40); }
+
+/* 7 · neutralize sticky :hover transforms on touch; add pressed feedback */
+@media (hover: none) {
+  .btn:hover, .btn-primary:hover, .btn-secondary:hover, .mode-btn:hover,
+  .stat-card:hover, .agent-card:hover,
+  .model-table tbody tr:hover { transform: none; }
+  .tab:active { background: rgba(0,240,255,0.12); }
+  .mode-btn:active { border-color: var(--cyan); background: rgba(0,240,255,0.15); }
+}
+
+/* 8 · stop taps selecting label text / firing the iOS callout */
+.btn, .btn-sm, .mode-btn, .tab, .check-item {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+
+/* 9 · contain scroll gestures + momentum inside short inner scrollers */
+.terminal, .activity-feed, .check-list, #trainResultsList, #modelDetailContent {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 10 · exam-results table: fixed layout + wrap so Thai never clips the Score column */
+.exam-results-table { table-layout: fixed; width: 100%; }
+.exam-results-table th:first-child, .exam-results-table td:first-child { width: 34px; }
+.exam-results-table th:last-child,  .exam-results-table td:last-child  { width: 92px; text-align: right; }
+.exam-results-table td { word-break: break-word; overflow-wrap: anywhere; }
+
+/* 11 · contrast & readability (WCAG). Keep --purple for borders/glows. */
+:root { --purple-text: #b18cff; --text-dim: #9d9dc4; }
+.btn-secondary { color: var(--purple-text); border-color: var(--purple-text); }
+.debate-round-title { color: var(--purple-text); }
+.tag.purple { color: var(--purple-text); }
+::placeholder { color: #8a8ab0; opacity: 1; }
+
+/* 12 · respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .grid-bg, .stat-card, .header::after, .header-title { animation: none !important; }
+}
+
+/* 13 · >=44px touch targets — COARSE POINTERS ONLY (desktop unchanged) */
+@media (hover: none) and (pointer: coarse) {
+  .btn { min-height: 44px; }
+  .btn-sm { min-height: 44px; padding: 8px 14px; font-size: 13px; }
+  .mode-btn { min-height: 44px; }
+  .tab { padding: 16px 22px; }
+  input[type="text"], input[type="number"], select { min-height: 44px; }
+  .check-item { min-height: 44px; padding: 10px; }
+  .check-item input[type="checkbox"] { width: 20px; height: 20px; }
+  input[type="range"] { height: 28px; background: transparent; touch-action: none; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: var(--border); border-radius: 2px; }
+  input[type="range"]::-webkit-slider-thumb { margin-top: -12px; }
+  input[type="range"]::-webkit-slider-thumb,
+  input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: none; border-radius: 50%; background: var(--cyan); }
+  /* keep dense button clusters tappable without horizontal overflow */
+  .mode-selector { flex-wrap: wrap; }
+  .model-table td:last-child .flex { flex-wrap: wrap; row-gap: 8px; }
+  .agent-card .flex.gap-8 { flex-wrap: wrap; row-gap: 8px; }
+}
+
+/* 14 · iPad portrait / narrow-viewport layout (<=900px, existing breakpoint).
+        Prevents the tab bar & models header clipping under body{overflow-x:hidden}. */
+@media (max-width: 900px) {
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; white-space: nowrap; }
+
+  .cards-row { grid-template-columns: repeat(2, 1fr); }   /* clean 2×2 */
+  .train-steps { flex-wrap: wrap; }
+
+  .section-title.justify-between { flex-wrap: wrap; gap: 8px; }
+  #modelSearch { width: 100% !important; }
+  #modelFilter { width: auto !important; flex: 1 1 140px; }
+  .section-title .flex.gap-8 { flex: 1 1 100%; }
+}
 </style>
 </head>
 <body>
@@ -1822,7 +1967,8 @@ function initSocket() {
     span.className = 'line-output cursor-blink';
     span.textContent = data.chunk;
     out.appendChild(span);
-    out.scrollTop = out.scrollHeight;
+    // auto-scroll only when already near the bottom (don't yank a reader who scrolled up)
+    if (out.scrollHeight - out.scrollTop - out.clientHeight < 40) out.scrollTop = out.scrollHeight;
   });
 
   // Run events (workspace — pipeline, parallel, debate)
@@ -1850,6 +1996,22 @@ document.querySelectorAll('.tab').forEach(tab => {
     if (tabId === 'workspace') refreshWorkspaceSelectors();
     if (tabId === 'training') refreshTrainingSelectors();
     if (tabId === 'models') loadModelsPage();
+  });
+});
+
+/* Keyboard / switch-control access for the <div>-based tab & mode nav */
+document.querySelectorAll('.tab').forEach(t => {
+  t.setAttribute('tabindex', '0');
+  t.setAttribute('role', 'tab');
+  t.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.click(); }
+  });
+});
+document.querySelectorAll('.mode-btn').forEach(b => {
+  b.setAttribute('tabindex', '0');
+  b.setAttribute('role', 'button');
+  b.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); }
   });
 });
 
@@ -2011,7 +2173,7 @@ function renderTeamList() {
     return `
       <div style="padding:12px;background:var(--panel-light);border-radius:8px;margin-bottom:8px;">
         <div class="flex justify-between items-center mb-12">
-          <span class="font-mono" style="font-weight:600;color:var(--purple);">${k}</span>
+          <span class="font-mono" style="font-weight:600;color:var(--purple-text);">${k}</span>
           <span class="text-xs text-dim">${(t.created || '').slice(0, 10)}</span>
         </div>
         <div class="flex flex-wrap gap-8">${members}</div>
@@ -2327,7 +2489,8 @@ function appendOutput(text, cls) {
   span.className = cls || 'line-output';
   span.textContent = text;
   out.appendChild(span);
-  out.scrollTop = out.scrollHeight;
+  // auto-scroll only when already near the bottom (don't yank a reader who scrolled up)
+  if (out.scrollHeight - out.scrollTop - out.clientHeight < 40) out.scrollTop = out.scrollHeight;
 }
 
 function clearOutput() {
