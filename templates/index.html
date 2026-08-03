@@ -11,9 +11,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AI Team Factory">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<!-- Self-hosted (offline/local) — no external CDN. socket.io v4.7.5 matches python-socketio 5.16 -->
+<script src="/static/vendor/socket.io.min.js"></script>
 <style>
+/* ── Self-hosted fonts (latin woff2). Thai text falls back to the system font,
+      same as before. Avoids any dependency on Google Fonts / the network. ── */
+@font-face { font-family:'Inter'; font-style:normal; font-weight:300; font-display:swap; src:url('/static/vendor/fonts/inter-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:400; font-display:swap; src:url('/static/vendor/fonts/inter-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:500; font-display:swap; src:url('/static/vendor/fonts/inter-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:600; font-display:swap; src:url('/static/vendor/fonts/inter-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:700; font-display:swap; src:url('/static/vendor/fonts/inter-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family:'JetBrains Mono'; font-style:normal; font-weight:400; font-display:swap; src:url('/static/vendor/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family:'JetBrains Mono'; font-style:normal; font-weight:500; font-display:swap; src:url('/static/vendor/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family:'JetBrains Mono'; font-style:normal; font-weight:700; font-display:swap; src:url('/static/vendor/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2'); }
 /* ══════════════════════════════════════════════════════════════
    CSS — Futuristic Dark Theme (Enhanced)
    ══════════════════════════════════════════════════════════════ */
