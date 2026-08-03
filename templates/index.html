@@ -1233,34 +1233,36 @@ input[type="range"]::-webkit-slider-thumb {
 .w-full { width: 100%; }
 
 /* ══════════════════════════════════════════════════════════
-   iPad / touch enhancements — appended, additive, desktop-safe
-   Desktop stays byte-for-byte identical: size-changing rules are
-   gated behind @media(hover:none)and(pointer:coarse) and the input
-   fix behind @supports(-webkit-touch-callout:none) — all false on
-   a desktop mouse browser. Wins purely by source order.
+   iPad / touch enhancements — appended, additive.
+   Desktop LAYOUT & SIZING stay unchanged: every size-changing rule is
+   gated behind @media(any-pointer:coarse) / (hover:none), all false on a
+   mouse-only desktop. Contrast, focus-visible rings, the dark color-scheme
+   and text colors ARE intentionally improved globally (a11y / WCAG).
+   Rules win by source order.
    ══════════════════════════════════════════════════════════ */
 
-/* 1 · typography stability + native-control theming */
+/* 1 · typography stability + native-control theming
+       (no body{font-size} override — let the user's root font preference cascade) */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { font-size: 16px; }
 :root { color-scheme: dark; }
 
 /* 2 · no grey tap-flash, no 300ms delay */
 * { -webkit-tap-highlight-color: transparent; }
 .tab, .mode-btn, .btn, .agent-card, .stat-card, .check-item, [onclick] { touch-action: manipulation; }
 
-/* 3 · iOS focus auto-zoom fix — >=16px on every form control (iOS/iPadOS only) */
-@supports (-webkit-touch-callout: none) {
+/* 3 · touch form controls >=16px — stops iPhone focus-zoom, comfier on iPad.
+       Gated on any-pointer:coarse so a mouse-only desktop (incl. macOS Safari,
+       where @supports(-webkit-touch-callout) is true) keeps its 13px density. */
+@media (any-pointer: coarse) {
   input[type="text"], input[type="number"], textarea, select { font-size: 16px; }
 }
 
 /* 4 · full-viewport height + full-bleed grid under the iOS toolbar */
 body {
   min-height: 100vh;
-  min-height: -webkit-fill-available;
-  min-height: 100dvh;
-  overscroll-behavior-y: none;            /* stop whole-page rubber-band */
+  min-height: 100dvh;                     /* dvh well-supported in 2026; wins where present */
 }
+@media (any-pointer: coarse) { body { overscroll-behavior-y: none; } }  /* touch rubber-band only */
 .grid-bg { top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; }
 
 /* 5 · safe-area insets (notch / home indicator). env()=0 off-notch. */
@@ -1279,18 +1281,13 @@ body {
   right: calc(24px + env(safe-area-inset-right));
 }
 
-/* 6 · keyboard / switch-control focus rings (all pointers) */
+/* 6 · keyboard / switch-control focus rings for the previously-unreachable
+       <div> tab & mode nav (form controls keep their original :focus glow) */
 .btn:focus-visible, .tab:focus-visible, .mode-btn:focus-visible, .agent-card:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(0,240,255,0.30);
 }
-input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(0,240,255,0.25);
-}
-input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(0,240,255,0.40); }
 
 /* 7 · neutralize sticky :hover transforms on touch; add pressed feedback */
 @media (hover: none) {
@@ -1301,22 +1298,26 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px 
   .mode-btn:active { border-color: var(--cyan); background: rgba(0,240,255,0.15); }
 }
 
-/* 8 · stop taps selecting label text / firing the iOS callout */
-.btn, .btn-sm, .mode-btn, .tab, .check-item {
+/* 8 · stop taps selecting button label text / firing the iOS callout
+       (.check-item omitted so agent/team names stay copyable on desktop) */
+.btn, .btn-sm, .mode-btn, .tab {
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 
-/* 9 · contain scroll gestures + momentum inside short inner scrollers */
+/* 9 · momentum + contained scroll inside short inner scrollers.
+       -webkit-overflow-scrolling is inert on desktop; overscroll-behavior is
+       gated on touch so desktop keeps its normal scroll-chaining. */
 .terminal, .activity-feed, .check-list, #trainResultsList, #modelDetailContent {
-  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+@media (any-pointer: coarse) {
+  .terminal, .activity-feed, .check-list, #trainResultsList, #modelDetailContent {
+    overscroll-behavior: contain;
+  }
+}
 
-/* 10 · exam-results table: fixed layout + wrap so Thai never clips the Score column */
-.exam-results-table { table-layout: fixed; width: 100%; }
-.exam-results-table th:first-child, .exam-results-table td:first-child { width: 34px; }
-.exam-results-table th:last-child,  .exam-results-table td:last-child  { width: 92px; text-align: right; }
-.exam-results-table td { word-break: break-word; overflow-wrap: anywhere; }
+/* 10 · exam-results table narrow-viewport fix lives in the @media(max-width:900px)
+        block below, so desktop keeps its original auto layout & left-aligned score. */
 
 /* 11 · contrast & readability (WCAG). Keep --purple for borders/glows. */
 :root { --purple-text: #b18cff; --text-dim: #9d9dc4; }
@@ -1335,8 +1336,9 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px 
   .grid-bg, .stat-card, .header::after, .header-title { animation: none !important; }
 }
 
-/* 13 · >=44px touch targets — COARSE POINTERS ONLY (desktop unchanged) */
-@media (hover: none) and (pointer: coarse) {
+/* 13 · >=44px touch targets — ANY touchscreen (any-pointer:coarse stays true even
+        when a trackpad/mouse is paired to an iPad; false on a mouse-only desktop) */
+@media (any-pointer: coarse) {
   .btn { min-height: 44px; }
   .btn-sm { min-height: 44px; padding: 8px 14px; font-size: 13px; }
   .mode-btn { min-height: 44px; }
@@ -1346,13 +1348,14 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px 
   .check-item input[type="checkbox"] { width: 20px; height: 20px; }
   input[type="range"] { height: 28px; background: transparent; touch-action: none; }
   input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: var(--border); border-radius: 2px; }
+  input[type="range"]::-moz-range-track { height: 4px; background: var(--border); border-radius: 2px; }
   input[type="range"]::-webkit-slider-thumb { margin-top: -12px; }
   input[type="range"]::-webkit-slider-thumb,
   input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: none; border-radius: 50%; background: var(--cyan); }
   /* keep dense button clusters tappable without horizontal overflow */
   .mode-selector { flex-wrap: wrap; }
   .model-table td:last-child .flex { flex-wrap: wrap; row-gap: 8px; }
-  .agent-card .flex.gap-8 { flex-wrap: wrap; row-gap: 8px; }
+  .agent-card .agent-actions { flex-wrap: wrap; row-gap: 8px; }
 }
 
 /* 14 · iPad portrait / narrow-viewport layout (<=900px, existing breakpoint).
@@ -1365,10 +1368,17 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px 
   .cards-row { grid-template-columns: repeat(2, 1fr); }   /* clean 2×2 */
   .train-steps { flex-wrap: wrap; }
 
+  /* exam table: fixed layout so a long Thai question never clips the Score
+     column (narrow viewports only — desktop keeps its original auto layout) */
+  .exam-results-table { table-layout: fixed; width: 100%; }
+  .exam-results-table th:first-child, .exam-results-table td:first-child { width: 34px; }
+  .exam-results-table th:last-child,  .exam-results-table td:last-child  { width: 92px; text-align: right; }
+  .exam-results-table td { word-break: break-word; overflow-wrap: anywhere; }
+
   .section-title.justify-between { flex-wrap: wrap; gap: 8px; }
-  #modelSearch { width: 100% !important; }
+  .section-title .flex.gap-8 { flex: 1 1 100%; flex-wrap: wrap; }
+  #modelSearch { width: 100% !important; flex: 1 1 100%; }
   #modelFilter { width: auto !important; flex: 1 1 140px; }
-  .section-title .flex.gap-8 { flex: 1 1 100%; }
 }
 </style>
 </head>
@@ -1966,9 +1976,10 @@ function initSocket() {
     const span = document.createElement('span');
     span.className = 'line-output cursor-blink';
     span.textContent = data.chunk;
+    // measure BEFORE appending, then follow only if the reader was near the bottom
+    const nearBottom = out.scrollHeight - out.scrollTop - out.clientHeight < 80;
     out.appendChild(span);
-    // auto-scroll only when already near the bottom (don't yank a reader who scrolled up)
-    if (out.scrollHeight - out.scrollTop - out.clientHeight < 40) out.scrollTop = out.scrollHeight;
+    if (nearBottom) out.scrollTop = out.scrollHeight;
   });
 
   // Run events (workspace — pipeline, parallel, debate)
@@ -2488,9 +2499,10 @@ function appendOutput(text, cls) {
   const span = document.createElement('span');
   span.className = cls || 'line-output';
   span.textContent = text;
+  // measure BEFORE appending, then follow only if the reader was near the bottom
+  const nearBottom = out.scrollHeight - out.scrollTop - out.clientHeight < 80;
   out.appendChild(span);
-  // auto-scroll only when already near the bottom (don't yank a reader who scrolled up)
-  if (out.scrollHeight - out.scrollTop - out.clientHeight < 40) out.scrollTop = out.scrollHeight;
+  if (nearBottom) out.scrollTop = out.scrollHeight;
 }
 
 function clearOutput() {
